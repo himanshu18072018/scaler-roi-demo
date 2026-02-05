@@ -1,9 +1,9 @@
 import type { FC } from "react";
-import type { CareerApiReport } from "@/types/report";
+import type { CareerReportPayload } from "@/types/report";
 
 interface CareerReportViewProps {
   name: string;
-  report: CareerApiReport;
+  report: CareerReportPayload | null;
   onRestart: () => void;
 }
 
@@ -12,15 +12,15 @@ export const CareerReportView: FC<CareerReportViewProps> = ({
   report,
   onRestart,
 }) => {
-  const {
-    snapshot,
-    marketTrends,
-    skills,
-    salaryRange,
-    paybackTimeline,
-    recommendedScalerCourses,
-    alumniProof,
-  } = report;
+  if (!report) {
+    return (
+      <div className="mx-auto flex w-full max-w-3xl flex-col items-center justify-center gap-4 rounded-2xl border border-slate-700 bg-slate-950/70 p-8 text-center text-sm text-slate-300">
+        <p>Your career report will appear here once generated.</p>
+      </div>
+    );
+  }
+
+  const { snapshot, marketRoles, skills, roi, alumni } = report;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 rounded-2xl border border-emerald-400/40 bg-slate-950/70 p-6 text-sm text-slate-100 shadow-[0_0_0_1px_rgba(16,185,129,0.15)]">
@@ -49,22 +49,24 @@ export const CareerReportView: FC<CareerReportViewProps> = ({
       </div>
 
       <Section title="Career snapshot">
-        <p className="text-sm leading-relaxed text-slate-100">
-          {snapshot ||
-            "We couldn’t generate a snapshot this time, but you can retry in a moment."}
-        </p>
+        <div className="grid gap-2 sm:grid-cols-2 text-sm text-slate-100">
+          <p><span className="font-semibold">Current role:</span> {snapshot.currentRole || "—"}</p>
+          <p><span className="font-semibold">Experience:</span> {snapshot.yearsOfExperience || "—"}</p>
+          <p><span className="font-semibold">Current salary:</span> {snapshot.currentSalary || "—"}</p>
+          <p><span className="font-semibold">Target roles:</span> {snapshot.targetRoles || "—"}</p>
+        </div>
       </Section>
 
       <Section title="Market trends in your domain">
-        {marketTrends && marketTrends.length > 0 ? (
+        {marketRoles && marketRoles.length > 0 ? (
           <ul className="list-disc space-y-1 pl-5 text-sm text-slate-100">
-            {marketTrends.map((trend, index) => (
-              <li key={index}>{trend}</li>
+            {marketRoles.map((role, index) => (
+              <li key={index}>{role}</li>
             ))}
           </ul>
         ) : (
           <p className="text-sm leading-relaxed text-slate-100">
-            We’ll typically highlight demand pockets, role transitions and compensation
+            We'll typically highlight demand pockets, role transitions and compensation
             bands for profiles similar to yours.
           </p>
         )}
@@ -87,42 +89,33 @@ export const CareerReportView: FC<CareerReportViewProps> = ({
 
       <Section title="Salary uplift & payback projection">
         <p className="text-sm leading-relaxed text-slate-100">
-          {salaryRange ||
-            "When Gemini has enough signal, this section estimates realistic salary uplift ranges over 12–36 months for similar learners."}
+          <span className="font-semibold">Projected salary:</span> {roi.projectedSalary || "—"}
+        </p>
+        <p className="text-sm leading-relaxed text-slate-100">
+          <span className="font-semibold">Expected hike:</span> {roi.expectedHike || "—"}
         </p>
         <p className="mt-2 text-sm leading-relaxed text-slate-100">
-          {paybackTimeline ||
-            "Many learners see the effective cost of upskilling paid back within the first major hike or successful role switch."}
+          <span className="font-semibold">Payback timeline:</span> {roi.paybackTimeline || "—"}
         </p>
-      </Section>
-
-      <Section title="Scaler pathways that could fit you">
-        {recommendedScalerCourses && recommendedScalerCourses.length > 0 ? (
-          <div className="grid gap-3 md:grid-cols-2">
-            {recommendedScalerCourses.map((course, index) => (
-              <div
-                key={index}
-                className="flex flex-col gap-1 rounded-xl border border-slate-800 bg-slate-900/60 p-3"
-              >
-                <div className="text-xs font-semibold text-slate-50">
-                  {course}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-slate-200">
-            Based on your goals, this section would normally highlight 1–3 Scaler programs
-            that best match your experience and target roles.
-          </p>
+        {roi.note && (
+          <p className="mt-2 text-xs text-slate-400">{roi.note}</p>
         )}
       </Section>
 
       <Section title="Social proof from similar learners">
-        {alumniProof && alumniProof.length > 0 ? (
-          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-100">
-            {alumniProof.map((item, index) => (
-              <li key={index}>{item}</li>
+        {alumni && alumni.length > 0 ? (
+          <ul className="space-y-3">
+            {alumni.map((alum, index) => (
+              <li key={index} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                <p className="text-sm font-semibold text-slate-50">{alum.name}</p>
+                <p className="text-xs text-slate-400">
+                  {alum.previousRole} → {alum.currentRole}
+                </p>
+                <p className="text-xs text-emerald-400">
+                  {alum.hike} · Payback: {alum.payback}
+                </p>
+                <p className="mt-1 text-xs text-slate-300">"{alum.quote}"</p>
+              </li>
             ))}
           </ul>
         ) : (

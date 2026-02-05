@@ -3,9 +3,6 @@ import type { CareerReportPayload } from "@/types/report";
 
 const MOCK_REPORT: CareerReportPayload = {
   snapshot: {
-    name: "Ankit Sharma",
-    email: "ankit.sharma@example.com",
-    phone: "+91-9XXXX-XXXX",
     currentRole: "SDE-II at Fintech Corp",
     yearsOfExperience: "7+ years",
     currentSalary: "₹14–16 LPA",
@@ -65,9 +62,6 @@ export async function POST() {
     return NextResponse.json(
       {
         snapshot: {
-          name: "Scaler Learner",
-          email: "",
-          phone: "",
           currentRole: "Your current role",
           yearsOfExperience: "",
           currentSalary: "",

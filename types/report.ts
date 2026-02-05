@@ -9,13 +9,10 @@ export interface LeadFormValues {
 }
 
 export interface CareerSnapshot {
-  name: string;
-  email: string;
-  phone: string;
   currentRole: string;
   yearsOfExperience: string;
   currentSalary: string;
-  targetRoles?: string;
+  targetRoles: string;
 }
 
 export interface RoiSummary {
